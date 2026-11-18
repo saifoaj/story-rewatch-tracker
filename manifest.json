@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Story Rewatch Tracker",
+  "version": "0.1.0",
+  "description": "Shows who rewatched your Instagram story, using only the Seen by list you open yourself.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Story Rewatch Tracker",
+    "default_popup": "src/popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["src/page/intercept.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["src/content/main.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/core/*.js", "src/page/parse.js", "src/content/*.js"],
+      "matches": ["https://www.instagram.com/*"]
+    }
+  ]
+}
