@@ -29,7 +29,7 @@ Observed in desktop Chrome, signed in, with two active stories (one public, one 
 4. **Each story has its own list and its own request**, keyed by that story's media ID.
    Opening one doesn't load the others.
 5. **Rewatch order on the web:** not tested. Saif confirmed it in the app and chose
-   to skip the second-account test (he'll report back if it doesn't hold).
+   to skip the second-account test (they'll report back if it doesn't hold).
 
 ## Values the code uses
 
