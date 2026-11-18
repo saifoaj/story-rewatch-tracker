@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bannerText } from '../src/content/banner.js';
+import { bannerText, isStoryPage } from '../src/content/banner.js';
 
 const v = names => names.map((username, i) => ({ id: String(i), username }));
 
@@ -24,4 +24,11 @@ test('banner copy on the first look at a story', () => {
 test('banner always reminds to reload', () => {
   assert.equal(bannerText({ newlyFlagged: [], total: 0, firstLook: false }).hint,
     'Reload instagram.com before your next check — reopening “Seen by” without reloading shows a saved copy.');
+});
+
+test('banner belongs only on story pages', () => {
+  assert.equal(isStoryPage('/stories/someone/4033005165002256399/'), true);
+  assert.equal(isStoryPage('/stories/someone/'), true);
+  assert.equal(isStoryPage('/'), false);
+  assert.equal(isStoryPage('/someone/'), false);
 });

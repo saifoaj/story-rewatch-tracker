@@ -2,6 +2,11 @@
 
 const HOST_ID = 'rewatch-tracker-banner';
 
+/** The banner only makes sense inside the story viewer; it closes itself elsewhere. */
+export function isStoryPage(pathname) {
+  return pathname.startsWith('/stories/');
+}
+
 /**
  * The banner's words, kept apart from the DOM so they can be tested.
  * @param {{ newlyFlagged: Viewer[], total: number, firstLook: boolean }} look
@@ -23,8 +28,8 @@ export function bannerText({ newlyFlagged, total, firstLook }) {
 const STYLE = `
   :host { all: initial; }
   .card {
-    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-    z-index: 2147483647; max-width: min(440px, calc(100vw - 32px));
+    position: fixed; top: 16px; left: 16px;
+    z-index: 2147483647; max-width: min(360px, calc(100vw - 32px));
     background: #fff; color: #111; border-radius: 12px; padding: 12px 40px 12px 16px;
     box-shadow: 0 8px 28px rgba(0,0,0,.35);
     font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -87,4 +92,11 @@ export function showBanner(look) {
 
   root.append(style, card);
   document.documentElement.append(host);
+
+  // Instagram changes pages without reloading, so check the address now and then
+  // and close the banner once the story viewer is gone.
+  const watch = setInterval(() => {
+    if (!host.isConnected) clearInterval(watch);
+    else if (!isStoryPage(location.pathname)) { host.remove(); clearInterval(watch); }
+  }, 500);
 }
