@@ -1,0 +1,15 @@
+{
+  "next_max_id": null,
+  "user_count": 5,
+  "total_viewer_count": 5,
+  "users": [
+    { "pk": "1004", "pk_id": "1004", "strong_id__": "1004", "id": "1004", "username": "user_d", "full_name": "User D", "is_private": false, "is_verified": false },
+    { "pk": "1005", "pk_id": "1005", "strong_id__": "1005", "id": "1005", "username": "user_e", "full_name": "User E", "is_private": false, "is_verified": false }
+  ],
+  "viewers": [
+    { "user": { "pk": "1004", "username": "user_d" }, "has_liked": false, "reply_text": "", "is_spam_viewer": false },
+    { "user": { "pk": "1005", "username": "user_e" }, "has_liked": false, "reply_text": "", "is_spam_viewer": false }
+  ],
+  "reactions": [],
+  "status": "ok"
+}
