@@ -55,3 +55,27 @@ test('interleaved stories stay separate', async () => {
   assert.deepEqual(store.data.one.order, ['A', 'B', 'C']);
   assert.deepEqual(store.data.two.order, ['X']);
 });
+
+test('a rewatch between pages does not flag people below the rewatcher', async () => {
+  const ids = Array.from({ length: 70 }, (_, i) => 'p' + i);
+  const baseline = evaluateLook(null, { storyId: 's', viewers: v(ids), complete: true, postedAt: null }, 1).state;
+  const store = memoryStore({ s: baseline });
+  let t = 0;
+  const track = createLookTracker({ ...store, now: () => t });
+  await track(page('s', ids.slice(0, 20), { first: true, last: false }));
+  // p30 rewatches before page 2 loads: list is now [p30, p0..p29, p31..p69]
+  const later = ['p30', ...ids.slice(0, 30), ...ids.slice(31)];
+  t = 5000;
+  const r = await track(page('s', later.slice(20, 50), { first: false, last: false }));
+  assert.deepEqual(flagged(r), []);
+});
+
+test('a later page long after the previous one is ignored', async () => {
+  const store = memoryStore();
+  let t = 0;
+  const track = createLookTracker({ ...store, now: () => t });
+  await track(page('s', ['A', 'B'], { first: true, last: false }));
+  t = 60001;
+  assert.equal(await track(page('s', ['C'], { first: false, last: true })), null);
+  assert.deepEqual(store.data.s.order, ['A', 'B']);
+});

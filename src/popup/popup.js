@@ -14,7 +14,7 @@ async function render() {
   const app = document.getElementById('app');
   const { keep, removeIds } = pruneStories(await listStories(), Date.now());
   await removeStories(removeIds);
-  const view = popupView(keep);
+  const view = popupView(keep, Date.now());
 
   if (view.empty) {
     app.append(el('div', 'empty', 'No stories tracked yet. Open “Seen by” on your story at instagram.com.'));

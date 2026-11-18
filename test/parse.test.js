@@ -35,3 +35,8 @@ test('returns null for unrelated body', () => {
   assert.equal(parseViewerPage(URL_, null, null), null);
   assert.equal(parseViewerPage('https://www.instagram.com/graphql/query', fixture('viewers-first-page'), null), null);
 });
+
+test('a page with no cursor and no updated_media is dropped', () => {
+  const { updated_media, ...noMedia } = fixture('viewers-first-page');
+  assert.equal(parseViewerPage(URL_, noMedia, null), null);
+});

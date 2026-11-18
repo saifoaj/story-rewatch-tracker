@@ -15,9 +15,13 @@
  * them before. View times only move later, so that can only happen if they watched
  * again. On a partial look (not every page loaded), anyone missing from the look
  * is below everyone in it, because the look is always the top of the list.
+ * That last rule only holds within one snapshot, so it applies only to the first
+ * `firstPageLength` viewers (the first page); later pages were fetched later, and
+ * someone missing from all pages may simply have jumped above them in between.
  *
  * @param {StoryState|null} baseline
- * @param {{ storyId: string, viewers: Viewer[], complete: boolean, postedAt: number|null }} look
+ * @param {{ storyId: string, viewers: Viewer[], complete: boolean, postedAt: number|null,
+ *           firstPageLength?: number }} look
  * @param {number} now
  * @returns {{ state: StoryState, newlyFlagged: Viewer[] }}
  */
@@ -27,14 +31,16 @@ export function evaluateLook(baseline, look, now) {
   const lookPos = new Map(viewers.map((v, i) => [v.id, i]));
 
   const oldOrder = baseline ? baseline.order : [];
+  const snapshotLength = look.firstPageLength ?? viewers.length;
   const newlyFlagged = [];
   for (const v of viewers) {
     const before = oldOrder.indexOf(v.id);
     if (before === -1) continue;
     const pos = lookPos.get(v.id);
+    const absentCountsAsBelow = !look.complete && pos < snapshotLength;
     const jumped = oldOrder.slice(0, before).some(aboveId => {
       const p = lookPos.get(aboveId);
-      return p === undefined ? !look.complete : p > pos;
+      return p === undefined ? absentCountsAsBelow : p > pos;
     });
     if (jumped) newlyFlagged.push(v);
   }

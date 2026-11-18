@@ -19,11 +19,16 @@
     return null;
   }
 
+  function maxIdFromUrl(url) {
+    try { return new URL(url, location.href).searchParams.get('max_id'); } catch (e) { return null; }
+  }
+
   function forward(url, requestBody, text) {
     try {
       const body = JSON.parse(String(text).replace(/^for \(;;\);/, ''));
+      const maxId = maxIdFrom(requestBody) ?? maxIdFromUrl(url);
       window.postMessage(
-        { source: 'rewatch-tracker', url: String(url), maxId: maxIdFrom(requestBody), body },
+        { source: 'rewatch-tracker', url: String(url), maxId, body },
         location.origin,
       );
     } catch (e) { /* ignore */ }

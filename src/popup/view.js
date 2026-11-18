@@ -8,13 +8,18 @@ export function listNumbers(numbers) {
   return `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}`;
 }
 
+const STORY_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
 /**
- * Everything the popup shows, as plain data.
- * @param {StoryState[]} stories  already pruned
+ * Everything the popup shows, as plain data. Only stories still live (posted in
+ * the last 24 hours) are shown, so numbers match the story tray.
+ * @param {StoryState[]} stories
+ * @param {number} now
  */
-export function popupView(stories) {
-  if (!stories.length) return { empty: true, stories: [], people: [] };
-  const numbered = numberStories(stories);
+export function popupView(stories, now) {
+  const live = stories.filter(s => now - (s.postedAt ?? s.firstSeenAt) < STORY_LIFETIME_MS);
+  if (!live.length) return { empty: true, stories: [], people: [] };
+  const numbered = numberStories(live);
   return {
     empty: false,
     stories: numbered.map(s => {

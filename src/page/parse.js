@@ -24,11 +24,18 @@ export function parseViewerPage(url, body, maxId) {
     viewers.push({ id: String(u.pk), username: u.username });
   }
 
-  const expiringAt = body.updated_media && body.updated_media.expiring_at;
+  // A first page must show it positively: no cursor AND the first-page-only
+  // `updated_media` block. A page whose cursor we couldn't read is dropped rather
+  // than mistaken for a first page.
+  const noCursor = maxId == null || maxId === '';
+  const hasMedia = !!body.updated_media && typeof body.updated_media === 'object';
+  if (noCursor && !hasMedia) return null;
+
+  const expiringAt = hasMedia ? body.updated_media.expiring_at : undefined;
   return {
     storyId: match[1],
     viewers,
-    isFirstPage: maxId == null || maxId === '',
+    isFirstPage: noCursor,
     isLastPage: body.next_max_id == null || body.next_max_id === '',
     postedAt: typeof expiringAt === 'number' ? (expiringAt - STORY_LIFETIME_S) * 1000 : null,
   };
