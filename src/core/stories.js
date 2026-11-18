@@ -2,6 +2,11 @@
 
 export const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
+/** "ali" for one rewatch, "ali ×3" for three. */
+export function withTimes(name, count) {
+  return count > 1 ? `${name} ×${count}` : name;
+}
+
 /**
  * Split stories into ones to keep and ones first seen more than maxAgeMs ago.
  * @param {StoryState[]} stories

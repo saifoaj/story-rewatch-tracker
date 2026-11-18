@@ -79,3 +79,12 @@ test('a later page long after the previous one is ignored', async () => {
   assert.equal(await track(page('s', ['C'], { first: false, last: true })), null);
   assert.deepEqual(store.data.s.order, ['A', 'B']);
 });
+
+test('someone flagged on two pages of one look is counted once', async () => {
+  const baseline = evaluateLook(null, { storyId: 's', viewers: v(['C', 'B', 'A']), complete: true, postedAt: null }, 1).state;
+  const store = memoryStore({ s: baseline });
+  const track = createLookTracker({ ...store, now: () => 2 });
+  await track(page('s', ['A'], { first: true, last: false }));
+  await track(page('s', ['C', 'B'], { first: false, last: true }));
+  assert.deepEqual(store.data.s.rewatchCount, { A: 1 });
+});

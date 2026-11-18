@@ -25,5 +25,6 @@ export async function handle(url, body, maxId) {
     newlyFlagged: result.newlyFlagged,
     total: Object.keys(result.state.rewatched).length,
     firstLook: result.firstLook,
+    counts: result.state.rewatchCount,
   });
 }

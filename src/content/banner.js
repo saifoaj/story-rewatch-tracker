@@ -1,3 +1,5 @@
+import { withTimes } from '../core/stories.js';
+
 /** @typedef {import('../core/detect.js').Viewer} Viewer */
 
 const HOST_ID = 'rewatch-tracker-banner';
@@ -9,10 +11,11 @@ export function isStoryPage(pathname) {
 
 /**
  * The banner's words, kept apart from the DOM so they can be tested.
- * @param {{ newlyFlagged: Viewer[], total: number, firstLook: boolean }} look
+ * @param {{ newlyFlagged: Viewer[], total: number, firstLook: boolean,
+ *           counts?: Record<string, number> }} look
  * @returns {{ headline: string, names: string[], hint: string }}
  */
-export function bannerText({ newlyFlagged, total, firstLook }) {
+export function bannerText({ newlyFlagged, total, firstLook, counts = {} }) {
   const n = newlyFlagged.length;
   let headline;
   if (firstLook) headline = 'Started tracking this story · check again later to see rewatches';
@@ -20,7 +23,7 @@ export function bannerText({ newlyFlagged, total, firstLook }) {
   else headline = `${n} rewatched since your last look · ${total} total on this story`;
   return {
     headline,
-    names: newlyFlagged.map(v => v.username),
+    names: newlyFlagged.map(v => withTimes(v.username, counts[v.id] ?? 1)),
     hint: 'Reload instagram.com before your next check — reopening “Seen by” without reloading shows a saved copy.',
   };
 }

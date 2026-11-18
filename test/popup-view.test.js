@@ -53,3 +53,12 @@ test('only stories still live are shown and numbered', () => {
   assert.deepEqual(view.stories.map(s => s.title), ['Story 1', 'Story 2']);
   assert.equal(view.stories.length, 2);
 });
+
+test('repeat rewatchers show counts in stories and by person', () => {
+  const view = popupView([
+    story('1', { postedAt: 1, names: { A: 'alice', B: 'bob' }, rewatched: { A: 1, B: 1 }, rewatchCount: { A: 3, B: 1 } }),
+    story('2', { postedAt: 2, names: { A: 'alice' }, rewatched: { A: 1 }, rewatchCount: { A: 1 } }),
+  ], 10);
+  assert.deepEqual(view.stories[0].names, ['alice ×3', 'bob']);
+  assert.deepEqual(view.people[0], { username: 'alice', text: 'rewatched 1 (×3) and 2' });
+});

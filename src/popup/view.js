@@ -1,4 +1,5 @@
-import { numberStories, rollupByPerson } from '../core/stories.js';
+import { numberStories, rollupByPerson, withTimes } from '../core/stories.js';
+import { countOf } from '../core/detect.js';
 
 /** @typedef {import('../core/detect.js').StoryState} StoryState */
 
@@ -20,6 +21,7 @@ export function popupView(stories, now) {
   const live = stories.filter(s => now - (s.postedAt ?? s.firstSeenAt) < STORY_LIFETIME_MS);
   if (!live.length) return { empty: true, stories: [], people: [] };
   const numbered = numberStories(live);
+  const byNumber = new Map(numbered.map(s => [s.number, s]));
   return {
     empty: false,
     stories: numbered.map(s => {
@@ -27,13 +29,16 @@ export function popupView(stories, now) {
       return {
         title: `Story ${s.number}`,
         count: ids.length,
-        names: ids.map(id => s.names[id] ?? id),
+        names: ids.map(id => withTimes(s.names[id] ?? id, countOf(s, id))),
         lastLookAt: s.lastLookAt,
       };
     }),
     people: rollupByPerson(numbered).map(p => ({
       username: p.username,
-      text: `rewatched ${listNumbers(p.stories)}`,
+      text: `rewatched ${listNumbers(p.stories.map(n => {
+        const times = countOf(byNumber.get(n), p.id);
+        return times > 1 ? `${n} (×${times})` : `${n}`;
+      }))}`,
     })),
   };
 }

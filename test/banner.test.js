@@ -32,3 +32,8 @@ test('banner belongs only on story pages', () => {
   assert.equal(isStoryPage('/'), false);
   assert.equal(isStoryPage('/someone/'), false);
 });
+
+test('repeat rewatchers show how many times', () => {
+  const t = bannerText({ newlyFlagged: v(['ali', 'sara']), total: 2, firstLook: false, counts: { 0: 3, 1: 1 } });
+  assert.deepEqual(t.names, ['ali ×3', 'sara']);
+});

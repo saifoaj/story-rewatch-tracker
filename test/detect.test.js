@@ -35,3 +35,19 @@ test('rewatched accumulates and keeps earliest time', () => {
   const s2 = evaluateLook(s1, look(['A', 'B', 'C']), 9).state; // B jumps C; A still top
   assert.deepEqual(s2.rewatched, { A: 5, B: 9 });
 });
+
+test('repeat rewatcher is counted once per look they jump in', () => {
+  const s1 = evaluateLook(base(['C', 'B', 'A']), look(['A', 'C', 'B']), 5).state; // A rewatches
+  const s2 = evaluateLook(s1, look(['C', 'A', 'B']), 6).state; // C rewatches
+  const s3 = evaluateLook(s2, look(['A', 'C', 'B']), 7).state; // A rewatches again
+  assert.deepEqual(s3.rewatchCount, { A: 2, C: 1 });
+  assert.deepEqual(s3.rewatched, { A: 5, C: 6 });
+});
+
+test('saved state from before counts existed counts each flag as one', () => {
+  const old = { ...evaluateLook(base(['C', 'B', 'A']), look(['A', 'C', 'B']), 5).state };
+  delete old.rewatchCount;
+  const s2 = evaluateLook(old, look(['C', 'A', 'B']), 6).state;
+  const s3 = evaluateLook(s2, look(['A', 'C', 'B']), 7).state;
+  assert.deepEqual(s3.rewatchCount, { A: 2, C: 1 });
+});

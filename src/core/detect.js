@@ -5,8 +5,21 @@
  *   firstSeenAt: number, lastLookAt: number,
  *   order: string[],
  *   names: Record<string, string>,
- *   rewatched: Record<string, number>
+ *   rewatched: Record<string, number>,      // id -> ms when first flagged
+ *   rewatchCount?: Record<string, number>   // id -> number of looks they were flagged in
  * }} StoryState */
+
+/**
+ * How many separate looks caught this person rewatching. A lower bound: several
+ * rewatches between two looks show up as one. States saved before counts existed
+ * count each flagged person as one.
+ * @param {StoryState|null} state
+ * @param {string} id
+ */
+export function countOf(state, id) {
+  if (!state) return 0;
+  return state.rewatchCount?.[id] ?? (id in state.rewatched ? 1 : 0);
+}
 
 /**
  * Compare one look at a story's viewer list against the state from before the look.
@@ -48,6 +61,12 @@ export function evaluateLook(baseline, look, now) {
   const rewatched = { ...(baseline ? baseline.rewatched : {}) };
   for (const v of newlyFlagged) if (!(v.id in rewatched)) rewatched[v.id] = now;
 
+  // Counted against the baseline, so re-evaluating a look as more pages load
+  // never counts the same look twice.
+  const rewatchCount = {};
+  for (const id of Object.keys(rewatched)) rewatchCount[id] = countOf(baseline, id);
+  for (const v of newlyFlagged) rewatchCount[v.id] += 1;
+
   const names = { ...(baseline ? baseline.names : {}) };
   for (const v of viewers) names[v.id] = v.username;
 
@@ -62,6 +81,7 @@ export function evaluateLook(baseline, look, now) {
       order,
       names,
       rewatched,
+      rewatchCount,
     },
     newlyFlagged,
   };
