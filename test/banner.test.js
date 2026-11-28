@@ -27,7 +27,7 @@ test('banner always reminds to reload', () => {
 });
 
 test('banner belongs only on story pages', () => {
-  assert.equal(isStoryPage('/stories/someone/4033005165002256399/'), true);
+  assert.equal(isStoryPage('/stories/someone/9000000000000000001/'), true);
   assert.equal(isStoryPage('/stories/someone/'), true);
   assert.equal(isStoryPage('/'), false);
   assert.equal(isStoryPage('/someone/'), false);
